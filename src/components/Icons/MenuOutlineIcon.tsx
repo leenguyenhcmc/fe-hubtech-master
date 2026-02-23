@@ -1,0 +1,27 @@
+import * as React from 'react';
+
+import { IconProps } from './Icon';
+
+export const MenuOutlineIcon = ({ width, color }: IconProps): JSX.Element => {
+  const DEFAULT_WIDTH = '18';
+  const DEFAULT_COLOR = 'none';
+
+  return (
+    <svg
+      width={width || DEFAULT_WIDTH}
+      height={width || DEFAULT_WIDTH}
+      fill={color || DEFAULT_COLOR}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 464.205 464.205"
+      aria-hidden="true"
+    >
+      <g>
+        <g id="grip-solid-horizontal_1_">
+          <path d="m435.192 406.18h-406.179c-16.024 0-29.013-12.99-29.013-29.013s12.989-29.013 29.013-29.013h406.18c16.023 0 29.013 12.99 29.013 29.013-.001 16.023-12.99 29.013-29.014 29.013z" />
+          <path d="m435.192 261.115h-406.179c-16.024 0-29.013-12.989-29.013-29.012s12.989-29.013 29.013-29.013h406.18c16.023 0 29.013 12.989 29.013 29.013s-12.99 29.012-29.014 29.012z" />
+          <path d="m435.192 116.051h-406.179c-16.024 0-29.013-12.989-29.013-29.013s12.989-29.013 29.013-29.013h406.18c16.023 0 29.013 12.989 29.013 29.013s-12.99 29.013-29.014 29.013z" />
+        </g>
+      </g>
+    </svg>
+  );
+};

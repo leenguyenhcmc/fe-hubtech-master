@@ -1,0 +1,23 @@
+FROM node:14-alpine3.10 AS builder
+
+WORKDIR .
+COPY package.json .
+
+RUN npm install
+
+COPY . ./
+
+ENV PROXY_MODE=local
+ENV API_URL=https://product.farmhub.asia
+ENV API_KEY=AIzaSyANo9VjIP7v0TvcFwnZuExknHRf1SumsWs
+
+RUN npm run build
+
+RUN npm run export
+
+FROM nginx:1.19-alpine
+
+EXPOSE 80
+
+COPY --from=builder out /usr/share/nginx/html
+COPY --from=builder conf/nginx.conf /etc/nginx/conf.d/default.conf

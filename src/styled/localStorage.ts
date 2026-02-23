@@ -1,0 +1,4 @@
+export const USER_ID = 'USER_ID';
+export const DELIVERY_ADDRESS = 'DELIVERY_ADDRESS';
+export const REFRESH_TOKEN = 'REFRESH_TOKEN';
+export const SELECTED_ENTITY = 'SELECTED_ENTITY';

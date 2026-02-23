@@ -1,0 +1,119 @@
+name: Build push
+run-name: Build push image to google container registry
+on:
+  push:
+    branches:
+      - master
+      - staging
+
+env:
+  IMAGE_NAME: hubtech-frontend
+  GCR_ROOT: asia-southeast1-docker.pkg.dev/hubtech-infra/docker
+  ARGO_STAG_REPO: hubtech-asia/infra-argo-applications-stag
+  ARGO_PROD_REPO: hubtech-asia/infra-argo-applications-prod
+
+jobs:
+  build_push_image:
+    runs-on: gha-selfhost
+    permissions:
+      contents: "read"
+      id-token: "write"
+    outputs:
+      IMAGE_TAG: ${{ steps.setup_var.outputs.IMAGE_TAG }}
+    steps:
+      - uses: "actions/checkout@v3"
+
+      - name: Login to GAR
+        uses: docker/login-action@v3
+        with:
+          registry: asia-southeast1-docker.pkg.dev
+          username: _json_key
+          password: ${{ secrets.GOOGLE_CREDENTIALS }}
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Setup dynamic env variable
+        id: setup_var
+        run: |
+          export IMAGE_TAG="$(echo $GITHUB_SHA | cut -c 1-8)"
+          echo "IMAGE_URL=${{ env.GCR_ROOT }}/${{ env.IMAGE_NAME }}-${{ github.ref_name }}:${IMAGE_TAG}" >> $GITHUB_ENV
+          echo "IMAGE_TAG=${IMAGE_TAG}" >> $GITHUB_ENV
+          echo "IMAGE_TAG=${IMAGE_TAG}" >> $GITHUB_OUTPUT
+
+      - name: Setup build env
+        run: |
+          if [[ "${{ github.ref_name }}" == "staging" ]]; then
+            cp .env.development .env.production
+          fi          
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: "."
+          file: Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_URL }}
+          cache-from: "type=gha"
+          cache-to: "type=gha,mode=max"
+
+  release_stag:
+    runs-on: gha-selfhost
+    if: github.ref_name	== 'staging'
+    needs: [build_push_image]
+    env:
+      IMAGE_TAG: ${{needs.build_push_image.outputs.IMAGE_TAG}}
+    steps:
+      - name: Checkout Target Repository
+        uses: actions/checkout@v3
+        with:
+          repository: ${{ env.ARGO_STAG_REPO }}
+          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+
+      - name: Release stag
+        uses: fjogeleit/yaml-update-action@v0.13.1
+        with:
+          valueFile: ${{ env.IMAGE_NAME }}/values.yaml
+          createPR: false
+          targetBranch: master
+          commitUserName: release-bot
+          repository: ${{ env.ARGO_STAG_REPO }}
+          message: "[${{ env.IMAGE_NAME }}] ${{ github.actor }} released new version ${{ env.IMAGE_TAG }}"
+          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          quotingType: \"
+          changes: |
+            {
+              "deploychart.image.tag": "${{ env.IMAGE_TAG }}"
+            }
+
+  release_prod:
+    runs-on: gha-selfhost
+    if: github.ref_name	== 'master'
+    needs: [build_push_image]
+    env:
+      IMAGE_TAG: ${{needs.build_push_image.outputs.IMAGE_TAG}}
+    steps:
+      - name: Checkout Target Repository
+        uses: actions/checkout@v3
+        with:
+          repository: ${{ env.ARGO_PROD_REPO }}
+          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+
+      - name: Release prod
+        uses: fjogeleit/yaml-update-action@v0.13.1
+        with:
+          valueFile: ${{ env.IMAGE_NAME }}/values.yaml
+          createPR: false
+          targetBranch: master
+          commitUserName: release-bot
+          repository: ${{ env.ARGO_PROD_REPO }}
+          message: "[${{ env.IMAGE_NAME }}] ${{ github.actor }} released new version ${{ env.IMAGE_TAG }}"
+          token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          quotingType: \"
+          changes: |
+            {
+              "deploychart.image.tag": "${{ env.IMAGE_TAG }}"
+            }

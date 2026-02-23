@@ -1,0 +1,75 @@
+image: asia.gcr.io/farmhub-core/ubuntu-custom-image:v1.4.0
+
+variables:
+  IMAGE: hubtech-frontend
+  IMAGE_NAME: $IMAGE-$CI_COMMIT_REF_NAME
+  HELM_VERSION: 2.0.0
+  CLOUDBUILD_PROJECT: farmhub-core
+  CLOUDBUILD_REGION: asia-southeast1
+  DOCKERFILE: Dockerfile
+  PRIVATEPOOL_ID: asia-2cpu-16gb
+  CONTAINER_REPO: asia.gcr.io/farmhub-core/$IMAGE_NAME
+  CHART_NAME: deploychart
+
+  # argo-application-dev/hubtech-frontend
+  SERVICE_LOCATION: hubtech-frontend
+  REPO_ARGO_PROD: hub-tech-jsc/helm/argo-application
+  REPO_ARGO_STAGING: hub-tech-jsc/helm/argo-application-dev
+
+.prebuild: &prebuild |
+  sed -i "s|<FULLREPO_IMAGE>|$CONTAINER_REPO|g" cloudbuild.yaml
+  sed -i "s|<IMAGE_TAG>|$CI_COMMIT_SHORT_SHA|g" cloudbuild.yaml
+  sed -i "s|<CLOUDBUILD_PROJECT>|$CLOUDBUILD_PROJECT|g" cloudbuild.yaml
+  sed -i "s|<CLOUDBUILD_REGION>|$CLOUDBUILD_REGION|g" cloudbuild.yaml
+  sed -i "s|<PRIVATEPOOL_ID>|$PRIVATEPOOL_ID|g" cloudbuild.yaml
+  sed -i "s|<DOCKERFILE>|$DOCKERFILE|g" cloudbuild.yaml
+  gcloud builds submit --config cloudbuild.yaml --project $CLOUDBUILD_PROJECT
+
+.build_push: &build_push |
+  docker build --file $DOCKERFILE --tag $CONTAINER_REPO:$CI_COMMIT_SHORT_SHA .
+  gcloud auth activate-service-account kaniko-secret@farmhub-core.iam.gserviceaccount.com --key-file="$GCLOUD_GCR_SERVICE_ACCOUNT"
+  gcloud auth configure-docker --quiet
+  cat "$GCLOUD_GCR_SERVICE_ACCOUNT" | docker login -u _json_key --password-stdin https://asia.gcr.io
+  docker push $CONTAINER_REPO:$CI_COMMIT_SHORT_SHA
+
+stages:
+  - build
+  - release
+
+build_dev:
+  image: hubtechjsc/docker-gcr:20.10.16
+  stage: build
+  script:
+    - cp .env.development .env.production
+    - *build_push
+  only:
+    - staging
+
+build_prod:
+  image: hubtechjsc/docker-gcr:20.10.16
+  stage: build
+  script:
+    - *build_push
+  only:
+    - master
+
+
+release_dev:
+  stage: release
+  before_script:
+    - AUTHOR=`echo ${CI_COMMIT_AUTHOR} | tr ' ' '_'`
+  script:
+    - /bin/sh ./scripts/trigger_release_bot.sh ${SERVICE_LOCATION} ${CI_COMMIT_SHORT_SHA} ${REPO_ARGO_STAGING} ${AUTHOR} ${IMAGE}
+
+  only:
+    - staging
+
+release_prod:
+  stage: release
+  before_script:
+    - AUTHOR=`echo ${CI_COMMIT_AUTHOR} | tr ' ' '_'`
+  script:
+    - /bin/sh ./scripts/trigger_release_bot.sh ${SERVICE_LOCATION} ${CI_COMMIT_SHORT_SHA} ${REPO_ARGO_PROD} ${AUTHOR} ${IMAGE}
+
+  only:
+    - master

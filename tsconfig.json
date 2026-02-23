@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "jsx": "preserve",
+    "lib": ["dom", "es2017"],
+    "module": "esnext",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "preserveConstEnums": true,
+    "removeComments": false,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "esnext",
+    "baseUrl": ".",
+    "paths": {
+      // "antd-mobile": ["node_modules/antd-mobile/bundle/antd-mobile.es.js"],
+      "@src/*": ["./src/*"],
+      "@Pages/*": ["pages/*"],
+      "@Server/*": ["server/*"],
+      "@Static/*": ["public/*"],
+      "@Test/*": ["test/*"]
+    },
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true
+  },
+  "exclude": ["node_modules"],
+  // "include": ["global.d.ts", "next-env.d.ts", "**/*.ts", "**/*.tsx"]
+  "include": [ "next-env.d.ts", "**/*.ts", "**/*.tsx"]
+}

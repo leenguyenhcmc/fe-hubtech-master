@@ -1,0 +1,36 @@
+{
+    "presets": [
+      "next/babel",
+      [
+        "@babel/preset-env",
+        {
+          "targets": {
+            "chrome": "49",
+            "ios": "10"
+          }
+        }
+      ]
+    ],
+    "plugins": [
+      [
+        "module-resolver",
+        {
+          "root": ["./"],
+          "alias": {
+            "@Pages": "./pages",
+            "@Server": "./server",
+            "@Static": "./public",
+            "@Styled": "./src/styled"
+          }
+        }
+      ],
+      [
+        "styled-components",
+        {
+          "ssr": true
+        }
+      ],
+      "inline-import-data-uri"
+    ]
+  }
+  

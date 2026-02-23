@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://hubtech.asia
+
+# Sitemaps
+Sitemap: https://hubtech.asia/sitemap.xml

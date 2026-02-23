@@ -1,0 +1,22 @@
+import * as React from 'react';
+
+import { IconProps } from './Icon';
+
+export const GuideFilledIcon = ({ width, color }: IconProps): JSX.Element => {
+  const DEFAULT_WIDTH = '18';
+  const DEFAULT_COLOR = 'none';
+
+  return (
+    <svg
+      width={width || DEFAULT_WIDTH}
+      height={width || DEFAULT_WIDTH}
+      fill={color || DEFAULT_COLOR}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 512 512"
+      aria-hidden="true"
+    >
+      <path d="m346 120h96.211l-111.211-111.211v96.211c0 8.276 6.724 15 15 15z" />
+      <path d="m106 512h300c24.814 0 45-20.186 45-45v-317h-105c-24.814 0-45-20.186-45-45v-105h-195c-24.814 0-45 20.186-45 45v422c0 24.814 20.186 45 45 45zm90-271h150c8.291 0 15 6.709 15 15s-6.709 15-15 15h-150c-8.291 0-15-6.709-15-15s6.709-15 15-15zm0 60h150c8.291 0 15 6.709 15 15s-6.709 15-15 15h-150c-8.291 0-15-6.709-15-15s6.709-15 15-15zm0 60h150c8.291 0 15 6.709 15 15s-6.709 15-15 15h-150c-8.291 0-15-6.709-15-15s6.709-15 15-15zm-60-120c8.284 0 15 6.716 15 15s-6.716 15-15 15-15-6.716-15-15 6.716-15 15-15zm0 60c8.284 0 15 6.716 15 15s-6.716 15-15 15-15-6.716-15-15 6.716-15 15-15zm0 60c8.284 0 15 6.716 15 15s-6.716 15-15 15-15-6.716-15-15 6.716-15 15-15z" />
+    </svg>
+  );
+};
